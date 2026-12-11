@@ -28,7 +28,7 @@ npm install
 CE.SDK requires engine assets (fonts, icons, UI elements) served from your `public/` directory.
 
 ```bash
-curl -O https://cdn.img.ly/packages/imgly/cesdk-js/1.88.0/imgly-assets.zip
+curl -O https://cdn.img.ly/packages/imgly/cesdk-js/1.89.0-rc.0/imgly-assets.zip
 unzip imgly-assets.zip -d public/
 rm imgly-assets.zip
 ```
@@ -45,13 +45,17 @@ Open `http://localhost:5173` in your browser.
 
 ### Renderer URL
 
-Configure the CE.SDK Renderer endpoint for server-side video rendering:
+The kit has no built-in renderer URL, so export fails until you set one. Return the URL of your own backend from `getRendererURL()` in `src/imgly/renderer.ts`:
 
 ```typescript
-import { getRendererURL } from './imgly';
-
-const customRendererUrl = 'https://your-renderer.example.com/api/render';
+export function getRendererURL(): string {
+  return 'https://your-renderer.example.com/export';
+}
 ```
+
+The kit sends a `POST` request to this URL with the scene archive in the form field `scene`, and saves the file that the backend returns. The backend must answer with status 200, and send CORS headers for your site when it runs on another origin. The CE.SDK Renderer is a container with a command-line interface, so it cannot answer this request itself. Set up the Renderer with its [command-line guide](https://img.ly/docs/cesdk/renderer/get-started/commandline-4230bf/), then put a small backend in front of it, as shown in [Integrating into an Express.js Web Application](https://img.ly/docs/cesdk/renderer/get-started/expressjs-9f25eb/). That guide exports a PNG, so change its output file and its `Content-Type` header to MP4 for video.
+
+A license for the web editor alone does not cover the Renderer. Set the Renderer's license key in its `CESDK_LICENSE` environment variable. Without a key, the Renderer adds a watermark to each export. The Renderer containers in the guides use open-source codecs, which come with no patent license for H.264, H.265 and AAC. For video export in production, use the [licensed codec](https://img.ly/docs/cesdk/renderer/get-started/commandline-4231be/) containers.
 
 ### Loading Content
 
@@ -117,7 +121,7 @@ src/
 
 - **Node.js v22+** with npm – [Download](https://nodejs.org/)
 - **Supported browsers** – Chrome 114+, Edge 114+, Firefox 115+, Safari 15.6+
-- **CE.SDK Renderer** – Server-side rendering service (cloud-hosted or self-hosted)
+- **A CE.SDK Renderer behind your own backend** – Export fails without it. See [Renderer URL](#renderer-url)
 
 ## Troubleshooting
 
@@ -126,7 +130,7 @@ src/
 | Editor doesn't load | Verify assets are accessible at `baseURL`     |
 | Assets don't appear | Check `public/assets/` directory exists       |
 | Export fails        | Verify renderer URL is correct and accessible |
-| Watermark appears   | Add your license key                          |
+| Watermark appears   | Add the editor license key, and set `CESDK_LICENSE` on the Renderer |
 
 ## Documentation
 
